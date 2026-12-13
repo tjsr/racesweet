@@ -5,6 +5,12 @@ updates:
     directory: /
     schedule:
       interval: daily
+    # Keep the classic TypeScript package for typed ESLint.
+    # Build and typecheck use TypeScript 7 separately via typescript-compiler.
+    # Revisit this when typescript-eslint supports the stable TypeScript 7 API.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7.0.0 <8.0.0"]
     groups:
       linter:
         applies-to: version-updates
