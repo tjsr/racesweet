@@ -89,7 +89,7 @@
     "electron-squirrel-startup": "^1.0.1",
     "electron-winstaller": "^5.4.4",
     "eslint": "^10.7.0",
-    "fork-ts-checker-webpack-plugin": "^9.1.0",
+    "fork-ts-checker-webpack-plugin": "^9.2.4",
     "jsdom": "^31.0.1",
     "mkdirp": "^3.0.1",
     "node-loader": "^2.1.0",
