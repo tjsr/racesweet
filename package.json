@@ -60,7 +60,7 @@
     "@babel/preset-env": "^8.0.7",
     "@babel/preset-react": "^8.0.1",
     "@babel/preset-typescript": "^8.1.8",
-    "@babel/register": "^8.1.2",
+    "@babel/register": "^8.1.8",
     "@electron-forge/cli": "^8.1.2",
     "@electron-forge/maker-deb": "^8.1.2",
     "@electron-forge/maker-rpm": "^8.1.2",
