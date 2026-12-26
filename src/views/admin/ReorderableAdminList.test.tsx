@@ -3,7 +3,7 @@
 import React, { act } from 'react';
 
 import { type Root, createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { type Mock, afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ReorderableAdminList } from './ReorderableAdminList.js';
 
@@ -55,14 +55,19 @@ describe('ReorderableAdminList', (): void => {
     const b: HTMLButtonElement = container!.querySelector('[aria-label="Reorder B"]')!;
     const a: Element = container!.querySelector('[data-reorder-id="A"]')!;
     Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: (): Element => a });
+    // Synthetic events do not register active pointers in jsdom.
+    const capture: Mock<(pointerId: number) => void> = vi.fn<(pointerId: number) => void>();
+    Object.defineProperty(b, 'setPointerCapture', { configurable: true, value: capture });
     const pointer = async (name: string): Promise<void> => {
-      const event: Event = new MouseEvent(name, { bubbles: true, button: 0, clientX: 2, clientY: 2 });
-      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      const event: PointerEvent = new PointerEvent(name, { bubbles: true, button: 0, clientX: 2, clientY: 2,
+        pointerId: 1, pointerType });
       await act(async (): Promise<void> => {
         b.dispatchEvent(event); 
       });
     };
     await pointer('pointerdown'); await pointer('pointermove'); await pointer('pointerup');
+    expect(capture).toHaveBeenCalledTimes(1);
+    expect(capture).toHaveBeenCalledWith(1);
     expect(save).toHaveBeenCalledWith(['B', 'A', 'C']);
   });
 });
