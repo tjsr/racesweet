@@ -12,6 +12,10 @@ updates:
       - dependency-name: typescript
         versions: [">=7.0.0 <8.0.0"]
     groups:
+      electron-forge:
+        applies-to: version-updates
+        patterns:
+          - "@electron-forge/*"
       linter:
         applies-to: version-updates
         patterns:
