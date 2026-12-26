@@ -16,6 +16,10 @@ updates:
         applies-to: version-updates
         patterns:
           - "@electron-forge/*"
+      mui:
+        applies-to: version-updates
+        patterns:
+          - "@mui/*"
       linter:
         applies-to: version-updates
         patterns:
