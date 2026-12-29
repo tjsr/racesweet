@@ -21,7 +21,8 @@ entry points, including the service effects and regressions the spec identifies.
    exceptions, and the tooltip and contextual help for the control and label.
 2. Ask a fresh [testing subagent][testing] to verify this candidate and return
    its test, performance, and changed-code coverage evidence. Run applicable
-   type and lint checks under the npm policy in `AGENTS.md`.
+   type and lint checks under the [npm verification instructions][npm] when
+   those checks depend on npm.
 3. Check that the returned evidence applies to the exact candidate, addresses
    every relevant acceptance criterion, covers both test levels, and proves
    **100% coverage of changed executable code**. Reconcile the report with
@@ -44,3 +45,4 @@ requirement for review and merge readiness. Hand off to
 `$racesweet-open-review-pr` in a fresh session.
 
 [testing]: ../../../docs/specification-workflow.md#testing-subagent
+[npm]: ../../../.github/instructions/npm-verification.instructions.md

@@ -11,8 +11,11 @@ Read the task handoff, approved spec if applicable, and repository instructions
 in `AGENTS.md`. Own the delegated test work and return evidence to the stage
 coordinator. Make test and test-support changes within the requested scope.
 Route production defects and requirement changes back to the coordinator.
-Keep test evidence tied to the supplied candidate and follow the repository's
-npm policy for dependency installation and verification.
+Keep test evidence tied to the supplied candidate. Read the
+[npm verification instructions][npm] before installing dependencies or
+running npm-dependent checks.
+
+[npm]: ../instructions/npm-verification.instructions.md
 
 ## Test design
 

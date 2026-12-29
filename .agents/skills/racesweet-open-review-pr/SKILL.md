@@ -11,9 +11,9 @@ approval is current, and the change is authorized for submission. A missing
 verification result or a changed candidate sends the task back to verification.
 Use the task branch and scope the diff to the verified change.
 
-1. Inspect push and PR workflows and their called actions under the npm policy
-   in `AGENTS.md`. If the push would trigger unauthorized side effects, retain
-   the local change and report the blocker.
+1. Follow the [npm verification instructions][npm] to inspect push and PR
+   workflows and their called actions. If the push would trigger unauthorized
+   side effects, retain the local change and report the blocker.
 2. Push the verified candidate and open or update a draft PR. Include the
    approved spec, requirement evidence, unit and integration results,
    changed-code coverage, known gaps, and candidate SHA. Link artifacts the
@@ -31,3 +31,4 @@ Use the task branch and scope the diff to the verified change.
    repository rules.
 
 [testing]: ../../../docs/specification-workflow.md#testing-subagent
+[npm]: ../../../.github/instructions/npm-verification.instructions.md
