@@ -159,10 +159,10 @@
   },
   "allowScripts": {
     "electron@37.1.0": true,
-    "electron-winstaller@5.4.0": true,
-    "esbuild@0.28.1": true,
     "@scarf/scarf@1.4.0": true,
-    "@irsdk-node/native@5.4.0": true
+    "@irsdk-node/native@5.4.0": true,
+    "electron-winstaller@5.4.4": true,
+    "esbuild@0.28.2": true
   },
   "overrides": {
     "tar": ">7.5.10",
