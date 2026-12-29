@@ -2,6 +2,15 @@ import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 
 describe('package scripts', () => {
+  it('points Electron at the directory emitted by the Forge webpack plugin', async () => {
+    const packageJson: { main?: string; type?: string } = JSON.parse(
+      await readFile(join(process.cwd(), 'package.json'), 'utf-8')
+    ) as { main?: string; type?: string };
+
+    expect(packageJson.main).toBe('.webpack/main');
+    expect(packageJson.type).toBe('commonjs');
+  });
+
   it('runs compile through Electron Forge so the Electron webpack bundle is generated', async () => {
     const packageJson = JSON.parse(
       await readFile(join(process.cwd(), 'package.json'), 'utf-8')

@@ -20,3 +20,4 @@ release/iracing-agent*/*
 dist-iracing-agent/*
 release/*.zip
 release/racesweet-iracing-agent.zip
+rfidlistener-data/rfid.log
