@@ -15,8 +15,9 @@ specification stage before changing that behavior.
    matches. Where multiple consumers need the same new behavior, put it in one
    reusable implementation at the appropriate layer. Keep adapters focused on
    their boundary and preserve behavior relied on by existing callers.
-2. Implement the smallest complete change through the normal entry points and
-   the service boundaries in `AGENTS.md`. Preserve persistence, compatibility,
+2. Implement the smallest complete change through the normal entry points.
+   Use `AGENTS.md` to select the relevant topic rules, including the service
+   boundaries for data changes. Preserve persistence, compatibility,
    cancellation and error behavior where relevant.
    For UI changes, apply the approved placement and shared styles or approved
    exception. Update the tooltip and contextual help associated with every new

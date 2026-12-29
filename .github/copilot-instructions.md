@@ -37,6 +37,11 @@ the shared document cannot be fetched and qualify any install/test recipes below
 
 [tjsr-npm-policy]: https://github.com/tjsr/tjsr/blob/251fd1d0606a6ce7e0c994190bbe8f318028fb9e/agent-policies/npm-ci-verification.md
 
+## Context-specific instructions
+
+Use the [root instructions](../AGENTS.md#context-specific-instructions) to
+choose topic files for the current task.
+
 ## Test delegation
 
 Follow the repository's [test delegation rules](../AGENTS.md#test-delegation)
