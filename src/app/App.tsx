@@ -686,7 +686,9 @@ export const RaceSweetMainApp = () => {
       .catch((error: Error) => {
         if (!cancelled) console.info(error.message);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [systemConfigService, systemConfigState.dataSources]);
   const [loadingMetrics, setLoadingMetrics] = useState<LoadingMetricsState>(
     getLoadingMetricsSnapshot,
