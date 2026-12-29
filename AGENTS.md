@@ -203,6 +203,11 @@ add raw HTML inputs, buttons, selects, checkboxes, or textareas for new controls
 unless an accessible MUI equivalent is impossible; document that exception in
 the relevant ADR.
 
+For every new or modified control, add or update its tooltip and contextual
+help text for the control and its associated label. Prefer the existing shared
+styles and MUI components. Follow the specification workflow to verify the
+affected panels, placement, order, and any style exception.
+
 When writing TypeScript, all variables must have explicit, strong types at every
 definition, and every method or function parameter must be explicitly typed. Do
 not use implicit `any` or `unknown` unless it is absolutely necessary and cannot

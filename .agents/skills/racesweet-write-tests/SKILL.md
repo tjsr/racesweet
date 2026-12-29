@@ -14,6 +14,9 @@ before changing tests.
    directly or through its normal entry point. For applicable application flows,
    verify the user action and downstream writes, persistence, state rebuilds,
    notifications, or configured callbacks as required by `AGENTS.md`.
+   For UI changes, verify the control in its specified context and panel,
+   placement and order where applicable, and the updated tooltip and help text
+   for the control and label through the real help mechanism.
 2. Reuse or extend existing fixtures, harnesses, builders, mocks, and assertions
    when they model the same behavior. Share new test support where multiple
    callers need it. Keep unit tests focused on behavior and integration tests

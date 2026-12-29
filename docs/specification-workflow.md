@@ -75,6 +75,35 @@ to a test path and name once written. Keep tentative implementation notes and
 deferred behavior clearly marked. Update the traceability record as the final
 diff reveals additional touchpoints.
 
+## UI scope, placement, and help
+
+Verify the UI impact of every requirement against existing entry points and
+their callers. Record whether it requires a UI change and identify the affected
+application context, screen or tab, and panel, dialog, or toolbar. Include
+relevant visibility conditions and any other surfaces that render the same
+control. For work without UI changes, record what you checked to establish that.
+
+For each new control, record its container, layout position, and index in the
+ordering that applies to that surface. Name the neighboring controls and any
+different position in a responsive layout. Check that visual order and
+keyboard navigation follow the intended sequence where applicable. For moved
+controls, record both the existing and intended placement.
+
+Identify the shared CSS, layout primitives, theme styles, and MUI components
+that already govern similar controls. Verify they work for the proposed design
+and prefer using them as-is. If the design requires an exception, document the
+specific constraint, the narrowest exception, and its effect on consistency.
+Consider other consumers before proposing a change to a shared style.
+
+Specify updated tooltip and contextual help copy for every new or modified
+control and its associated label. Identify the visible or accessible label and
+the code that resolves its help. Reuse the existing contextual help mechanism
+where applicable, including its configuration and tooltip paths.
+[Contextual help configuration][help-config] · [Help overlay][help-overlay]
+
+[help-config]: ../src/config/helpContent.ts
+[help-overlay]: ../src/views/help/ContextualHelpOverlay.tsx
+
 ## Revision and correction loops
 
 - Changed intent returns to clarification. Changed behavior or constraints

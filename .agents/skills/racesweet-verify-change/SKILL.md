@@ -16,6 +16,9 @@ entry points, including the service effects and regressions the spec identifies.
    files and moves with edits. Reconcile the touchpoint list with the actual
    candidate. Look for parallel production implementations and duplicated
    test infrastructure that should use the same path.
+   For UI changes, verify each affected context and panel against the approved
+   spec. Check control placement and index, shared styles or approved
+   exceptions, and the tooltip and contextual help for the control and label.
 2. Run the mapped unit and integration tests, relevant regression suites, and
    applicable type, lint, responsiveness, and resource checks. Use the
    repository's test tooling and follow the npm policy in `AGENTS.md`.

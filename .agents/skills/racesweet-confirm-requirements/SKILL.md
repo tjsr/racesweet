@@ -21,7 +21,10 @@ the handoff. Require confirmed intent before defining requirements.
    cases. Identify ownership of state and external side effects. Separate
    established facts from proposed choices, and ask the user to resolve
    decisions that materially affect behavior, scope, or acceptance.
-4. Play back the resulting requirements and ask the user to confirm them.
+4. Apply the [UI checks][ui] to each requirement. Confirm whether the UI must
+   change and where it belongs. Resolve material decisions about a control's
+   position, index, style exception, tooltip, or help before handing off.
+5. Play back the resulting requirements and ask the user to confirm them.
    Iterate when new answers change requirements. Return to clarification in
    a fresh session if the original outcome or scope changes.
 
@@ -29,3 +32,5 @@ Record the confirmed requirements, rationale, touchpoint inventory, acceptance
 scenarios, and remaining implementation discretion. Hand off to
 `$racesweet-approve-spec` in a fresh session. Production and test code start
 after specification approval.
+
+[ui]: ../../../docs/specification-workflow.md#ui-scope-placement-and-help

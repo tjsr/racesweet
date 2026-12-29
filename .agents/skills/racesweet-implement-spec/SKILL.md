@@ -18,6 +18,9 @@ specification stage before changing that behavior.
 2. Implement the smallest complete change through the normal entry points and
    the service boundaries in `AGENTS.md`. Preserve persistence, compatibility,
    cancellation and error behavior where relevant.
+   For UI changes, apply the approved placement and shared styles or approved
+   exception. Update the tooltip and contextual help associated with every new
+   or modified control and its label through the existing help mechanism.
 3. Run the focused unit and integration tests as each slice lands. Fix code
    defects at the responsible layer. Send missing tests and assertion gaps to
    the test stage. Changes to test expectations require evidence from the
