@@ -70,7 +70,7 @@
     "@electron-forge/plugin-fuses": "^8.1.2",
     "@electron-forge/plugin-webpack": "^8.1.2",
     "@tjsr/eslint-config": "github:tjsr/eslint-config#main",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@tsconfig/node-ts": "^23.6.4",
     "@tsconfig/node24": "^24.0.4",
     "@types/date-fns": "^2.6.3",
