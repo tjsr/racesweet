@@ -659,6 +659,35 @@ export const RaceSweetMainApp = () => {
   const [rfidDecoderOutput, setRfidDecoderOutput] = useState<
     Record<string, string>
   >({});
+  const [rfidDecoderListeners, setRfidDecoderListeners] = useState<
+    Array<{ port: number; requestedPort: number; sourceId: string }>
+  >([]);
+
+  useEffect(() => {
+    if (!systemConfigService || !systemConfigState.dataSources.some(
+      (source: DataSourceConfig): boolean =>
+        source.type === "timing-rfid-decoder" &&
+        source.enabled && source.rfidDecoderConfig?.isListening === true,
+    )) {
+      setRfidDecoderListeners([]);
+      return undefined;
+    }
+    let cancelled: boolean = false;
+    fetch("/api/v1/system/rfid-decoder-listeners", { credentials: "include" })
+      .then((response: Response) => {
+        if (!response.ok) throw new Error("Unable to load RFID listener status.");
+        return response.json() as Promise<{
+          listeners: Array<{ port: number; requestedPort: number; sourceId: string }>;
+        }>;
+      })
+      .then((result: { listeners: Array<{ port: number; requestedPort: number; sourceId: string }> }): void => {
+        if (!cancelled) setRfidDecoderListeners(result.listeners);
+      })
+      .catch((error: Error) => {
+        if (!cancelled) console.info(error.message);
+      });
+    return () => { cancelled = true; };
+  }, [systemConfigService, systemConfigState.dataSources]);
   const [loadingMetrics, setLoadingMetrics] = useState<LoadingMetricsState>(
     getLoadingMetricsSnapshot,
   );
@@ -3219,6 +3248,7 @@ export const RaceSweetMainApp = () => {
           config={systemConfigState}
           displayedErrorLog={displayedErrorLogText}
           rfidDecoderOutput={rfidDecoderOutput}
+          rfidDecoderListeners={rfidDecoderListeners}
           onDisplayError={logDisplayedError}
           onCreateSource={(type) => {
             if (!systemConfigService) {

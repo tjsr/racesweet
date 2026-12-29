@@ -772,6 +772,62 @@ describe("RaceSweetApplicationServer", () => {
     );
   });
 
+  it("reports an alternative RFID listener port through the authenticated API", async (): Promise<void> => {
+    const reservation = createNetServer();
+    await new Promise<void>((resolve): void => { reservation.listen(0, resolve); });
+    const requestedPort: number = (reservation.address() as AddressInfo).port;
+    try {
+      const configurationResponse: Response = await fetch(
+        `${testServer.origin}/api/v1/system/configuration`,
+        { headers: { cookie: testServer.adminCookie } },
+      );
+      const config: Record<string, object> = await configurationResponse.json();
+      const response: Response = await fetch(`${testServer.origin}/api/v1/system/configuration`, {
+        body: JSON.stringify({ config: {
+          ...config,
+          dataSources: [{
+            enabled: true,
+            id: "conflict",
+            name: "RFID conflict",
+            rfidDecoderConfig: { isListening: true, listenPort: requestedPort },
+            type: "timing-rfid-decoder",
+          }],
+        } }),
+        headers: { "content-type": "application/json", cookie: testServer.adminCookie, origin: testServer.origin },
+        method: "PUT",
+      });
+      expect(response.status).toBe(200);
+      const status: Response = await fetch(
+        `${testServer.origin}/api/v1/system/rfid-decoder-listeners`,
+        { headers: { cookie: testServer.adminCookie } },
+      );
+      const payload: { listeners: Array<{ port: number; requestedPort: number; sourceId: string }> } = await status.json();
+      expect(payload.listeners).toHaveLength(1);
+      expect(payload.listeners[0]).toEqual({
+        port: expect.any(Number),
+        requestedPort,
+        sourceId: "conflict",
+      });
+      expect(payload.listeners[0]!.port).toBeGreaterThan(requestedPort);
+      expect((await fetch(`${testServer.origin}/api/v1/system/rfid-decoder-listeners`)).status).toBe(401);
+      await testServer.server.close();
+      const restarted: RaceSweetApplicationServer = new RaceSweetApplicationServer({
+        assetSource: path.join(testServer.dataDirectory, "web"),
+        dataDirectory: testServer.dataDirectory,
+      });
+      try {
+        await restarted.initialize();
+        expect((await restarted.startInternal()).port).toBeGreaterThan(0);
+      } finally {
+        await restarted.close();
+      }
+    } finally {
+      await new Promise<void>((resolve, reject): void => {
+        reservation.close((error?: Error): void => error ? reject(error) : resolve());
+      });
+    }
+  });
+
   it("accepts assigned RFID decoder crossings through a configured TCP listener", async () => {
     const eventResponse: Response = await jsonRequest(
       testServer.origin,
@@ -856,6 +912,14 @@ describe("RaceSweetApplicationServer", () => {
     expect(await startResponse.json()).toEqual(
       expect.objectContaining({ running: true }),
     );
+    const listenerStatus: Response = await fetch(
+      `${testServer.origin}/api/v1/system/rfid-decoder-listeners`,
+      { headers: { cookie: testServer.adminCookie } },
+    );
+    expect(listenerStatus.status).toBe(200);
+    expect(await listenerStatus.json()).toEqual({
+      listeners: [{ port, requestedPort: port, sourceId }],
+    });
     await sendDecoderLine(port, '1,123,7B,"09:00:01.250"\n');
     await sendDecoderLine(port, '1,123,7B,"09:00:01.250"\n');
 

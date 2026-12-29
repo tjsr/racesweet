@@ -81,6 +81,7 @@ interface DataSourcesPanelProps {
   onSelectDurtFileMakerDatabase?: () => Promise<string | undefined>;
   onSelectDurtFileMakerExtractor?: () => Promise<string | undefined>;
   rfidDecoderOutput?: Record<string, string>;
+  rfidDecoderListeners?: Array<{ port: number; requestedPort: number; sourceId: string }>;
 }
 
 interface SourceFetchError {
@@ -577,6 +578,15 @@ export const DataSourcesPanel = (
                           }
                         />
                       </div>
+                      {props.rfidDecoderListeners?.filter(
+                        (listener: { port: number; requestedPort: number; sourceId: string }): boolean => listener.sourceId === source.id,
+                      ).map((listener: { port: number; requestedPort: number; sourceId: string }): React.ReactElement => (
+                        <p key={listener.sourceId} role="status">
+                          {listener.port !== listener.requestedPort
+                            ? `Port ${listener.requestedPort} is already in use. Listening on port ${listener.port} instead.`
+                            : `Listening on port ${listener.port}.`}
+                        </p>
+                      ))}
                       <div className="admin-source-field">
                         Raw TCP capture file
                         <DraftInput

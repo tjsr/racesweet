@@ -214,6 +214,7 @@ describe('SystemPage integration', () => {
           onStartRfidDecoderListener={onStartRfidDecoderListener}
           onStopRfidDecoderListener={onStopRfidDecoderListener}
           rfidDecoderOutput={{ 'source-rfid-listener': '1,123,7B,"09:00:01.250"\n' }}
+          rfidDecoderListeners={[{ port: 11114, requestedPort: 11113, sourceId: 'source-rfid-listener' }]}
         />,
       );
     });
@@ -234,6 +235,7 @@ describe('SystemPage integration', () => {
     expect(startButton?.disabled).toBe(false);
     expect(stopButton?.disabled).toBe(true);
     expect((container.querySelector('[aria-label="RFID Decoder Received Data source-rfid-listener"]') as HTMLTextAreaElement).value).toContain('1,123,7B');
+    expect(container.textContent).toContain('Port 11113 is already in use. Listening on port 11114 instead.');
 
     await act(async () => {
       startButton!.dispatchEvent(new MouseEvent('click', { bubbles: true }));

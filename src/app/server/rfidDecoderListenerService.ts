@@ -6,6 +6,7 @@ import type { DataSourceConfig } from '../systemConfig.js';
 
 export interface ActiveRfidDecoderListener {
   port: number;
+  requestedPort: number;
   sourceId: string;
 }
 
@@ -16,6 +17,7 @@ export interface RfidDecoderListenerServiceOptions {
 
 interface ManagedListener {
   port: number;
+  requestedPort: number;
   server: Server;
   source: DataSourceConfig;
 }
@@ -29,11 +31,17 @@ const closeServer = (server: Server): Promise<void> => new Promise<void>((resolv
 });
 
 const listen = (server: Server, port: number): Promise<void> => new Promise<void>((resolve, reject): void => {
-  server.once('error', reject);
-  server.listen(port, (): void => {
-    server.off('error', reject);
+  const onError = (error: Error): void => {
+    server.off('listening', onListening);
+    reject(error);
+  };
+  const onListening = (): void => {
+    server.off('error', onError);
     resolve();
-  });
+  };
+  server.once('error', onError);
+  server.once('listening', onListening);
+  server.listen(port);
 });
 
 const configuredPort = (source: DataSourceConfig): number | undefined => {
@@ -66,6 +74,7 @@ export class RfidDecoderListenerService {
     return [...this.listeners.values()]
       .map((listener: ManagedListener): ActiveRfidDecoderListener => ({
         port: listener.port,
+        requestedPort: listener.requestedPort,
         sourceId: listener.source.id,
       }))
       .sort((left: ActiveRfidDecoderListener, right: ActiveRfidDecoderListener): number =>
@@ -86,7 +95,7 @@ export class RfidDecoderListenerService {
     const retainedSourceIds = new Set<string>();
     for (const [sourceId, listener] of this.listeners) {
       const nextSource: DataSourceConfig | undefined = desiredById.get(sourceId);
-      if (nextSource && configuredPort(nextSource) === listener.port) {
+      if (nextSource && configuredPort(nextSource) === listener.requestedPort) {
         listener.source = nextSource;
         retainedSourceIds.add(sourceId);
       }
@@ -104,17 +113,32 @@ export class RfidDecoderListenerService {
       if (retainedSourceIds.has(source.id)) {
         continue;
       }
-      const port: number = configuredPort(source)!;
+      const requestedPort: number = configuredPort(source)!;
       const server: Server = createServer((socket: Socket): void => {
         this.handleSocket(source.id, socket);
       });
       server.on('error', (): void => undefined);
       try {
-        await listen(server, port);
-        this.listeners.set(source.id, { port, server, source });
+        let port: number = requestedPort;
+        while (true) {
+          try {
+            await listen(server, port);
+            break;
+          } catch (error: unknown) {
+            if (!(error instanceof Error) || !('code' in error) ||
+                error.code !== 'EADDRINUSE' || port === 65535) {
+              throw error;
+            }
+            port += 1;
+          }
+        }
+        this.listeners.set(source.id, { port, requestedPort, server, source });
+        if (port !== requestedPort) {
+          console.info(`RFID decoder source "${source.name}" could not use port ${requestedPort} because it is in use. Listening on port ${port}.`);
+        }
       } catch (error: unknown) {
         await closeServer(server).catch((): void => undefined);
-        throw new Error(`Unable to listen for RFID decoder source "${source.name}" on port ${port}: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(`Unable to listen for RFID decoder source "${source.name}" starting at port ${requestedPort}: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
   };
