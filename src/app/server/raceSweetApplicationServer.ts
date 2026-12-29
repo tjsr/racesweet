@@ -1880,6 +1880,15 @@ export class RaceSweetApplicationServer {
     url: URL,
   ): Promise<void> => {
     this.assertInitialized();
+    if (url.pathname === "/api/v1/system/rfid-decoder-listeners") {
+      if (!this.requireUser(request, response, "race:read")) return;
+      if (request.method !== "GET") {
+        sendProblem(response, 405, "Only GET is supported.");
+        return;
+      }
+      sendJson(response, 200, { listeners: this.rfidDecoderListeners.activeListeners });
+      return;
+    }
     const rfidDecoderListenerMatch: RegExpMatchArray | null =
       url.pathname.match(
         /^\/api\/v1\/system\/rfid-decoder-listeners\/([^/]+)\/(start|stop)$/u,

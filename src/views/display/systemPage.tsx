@@ -96,6 +96,7 @@ interface SystemPageProps {
   onSelectDurtFileMakerExtractor?: () => Promise<string | undefined>;
   onSelectPrivateKeyFile?: () => Promise<string | undefined>;
   rfidDecoderOutput?: Record<string, string>;
+  rfidDecoderListeners?: Array<{ port: number; requestedPort: number; sourceId: string }>;
 }
 
 export const SystemPage = (props: SystemPageProps): React.ReactElement => {
@@ -178,6 +179,7 @@ export const SystemPage = (props: SystemPageProps): React.ReactElement => {
         onSelectDurtFileMakerDatabase={props.onSelectDurtFileMakerDatabase}
         onSelectDurtFileMakerExtractor={props.onSelectDurtFileMakerExtractor}
         rfidDecoderOutput={props.rfidDecoderOutput}
+        rfidDecoderListeners={props.rfidDecoderListeners}
       />
       <LogPanel displayedErrorLog={props.displayedErrorLog} />
     </section>

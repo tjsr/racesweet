@@ -82,7 +82,7 @@ describe('RfidDecoderListenerService', () => {
           sourceId: source.id,
         }]);
       });
-      expect(service.activeListeners).toEqual([{ port, sourceId: source.id }]);
+      expect(service.activeListeners).toEqual([{ port, requestedPort: port, sourceId: source.id }]);
       expect(rawData.join('')).toBe(
         '1,123,7B,"2026-08-06 09:00:01.250"\r\n2,456,1C8,"2026-08-06 09:00:02.500"\n',
       );
@@ -117,9 +117,39 @@ describe('RfidDecoderListenerService', () => {
       await vi.waitFor((): void => {
         expect(received).toEqual([['1,123,7B,"2026-08-06 09:00:01.250"']]);
       });
-      expect(service.activeListeners).toEqual([{ port, sourceId: source.id }]);
+      expect(service.activeListeners).toEqual([{ port, requestedPort: port, sourceId: source.id }]);
     } finally {
       await service.close();
+    }
+  });
+
+  it('selects the next available port and keeps it across reloads', async (): Promise<void> => {
+    const reservation = createServer();
+    await new Promise<void>((resolve): void => { reservation.listen(0, resolve); });
+    const requestedPort: number = (reservation.address() as AddressInfo).port;
+    const received: string[][] = [];
+    const source: DataSourceConfig = {
+      enabled: true,
+      id: 'fallback',
+      name: 'RFID',
+      rfidDecoderConfig: { isListening: true, listenPort: requestedPort },
+      type: 'timing-rfid-decoder',
+    };
+    const service = new RfidDecoderListenerService({
+      onLines: async (_source: DataSourceConfig, lines: string[]): Promise<void> => { received.push(lines); },
+    });
+    try {
+      await service.reload([source]);
+      const active = service.activeListeners[0]!;
+      expect(active.requestedPort).toBe(requestedPort);
+      expect(active.port).toBeGreaterThan(requestedPort);
+      await service.reload([source]);
+      expect(service.activeListeners).toEqual([active]);
+      await connectAndSend(active.port, ['record\n']);
+      await vi.waitFor((): void => { expect(received).toEqual([['record']]); });
+    } finally {
+      await service.close();
+      await new Promise<void>((resolve, reject): void => { reservation.close((error?: Error): void => error ? reject(error) : resolve()); });
     }
   });
 });
