@@ -4,10 +4,12 @@
 
 ## Viewer experience
 
-A spectator opens the RaceSweet server's `/results` URL in a desktop or mobile
-browser, signs in and chooses an event, session and report. Results is the only
-workspace. The page shows the selection, connection status and last successful
-update time alongside the report. No installation or manual refresh is needed.
+A spectator opens the RaceSweet server's `/results` URL on a desktop or phone
+and chooses an event, session and report. By default anyone can view results
+without an account. For a restricted event the spectator must sign in with
+the `results-viewer` role. Results is the only workspace in either case.
+The page shows the selection, connection status and last successful update
+time alongside the report. No installation or manual refresh is needed.
 
 For example, a phone can show the final standings for Heat 1 while a laptop
 shows the lap chart for Heat 2 and the operator times Heat 3. Correcting a
@@ -43,20 +45,50 @@ report to the control selector must include a read-only presentation and a
 parity test. The display editor and administrative reports such as officials'
 contact lists are outside Results.
 
+## Results access per event
+
+In the control application's Events editor, give authorized event editors a
+MUI switch labelled **Allow anonymous results access**. Show the effect of
+each choice before saving. The setting applies to the entire event, including
+every session, completed results, report, replay and live update.
+
+- **On (default).** Anyone with the server URL can view this event's results,
+  signed in or signed out. New events and existing events without an explicit
+  setting use this default.
+- **Off.** Only a signed-in user with the `results-viewer` role can view this
+  event through Results. A login alone or a different role, including
+  `viewer`, is insufficient. Existing control application permissions stay
+  unchanged.
+
+Store `allowAnonymousResults` as boolean event metadata. Save changes through
+`EventCatalogService` as immutable ledger mutations, persist immediately,
+rebuild the catalog on replay and invoke the configured upstream callback.
+Preserve explicit `false` through unrelated edits, imports, sync and restart.
+If the policy cannot be loaded or validated, withhold that event until the
+server can verify access. Only a successfully loaded event with the field
+absent receives the legacy default.
+
+Offer **Sign in** from Results even when there are no public events. List only
+events the current visitor can view. A direct link to a restricted event
+prompts a signed-out visitor to sign in without revealing event details.
+After sign-in, refresh the list and resume the requested selection if allowed.
+Otherwise explain that the role is required and offer a return to public
+events. Keep all selections local to the tab.
+
 ## Access enforced by the server
 
 - Let administrators assign a dedicated `results-viewer` role with only
-  `results:read` through existing user management. Use server authentication.
-  Keep existing roles unchanged. The current `viewer`
-  has `race:read`, which admits the general bootstrap and domain event stream.
-  Neither is suitable for this connection.
+  `results:read` through existing user management. Verify the role from the
+  server session. Anonymous visitors receive no account or role. Neither
+  access path grants `race:read`, which would admit the general bootstrap
+  and domain event stream.
 - Serve a Results-only entry point. Permit sign-in, sign-out, session and
   runtime checks, required assets and the Results reads below. Never load the
   control application or provide navigation, shortcuts or deep links into
   other contexts. Keep the runtime restart check enabled.
 - Enforce the allowlist on every request and stream, regardless of URL,
   HTTP method, client runtime or submitted role. Deny general bootstrap,
-  domain events, ledger and catalog access, system and user administration,
+  domain events, ledger and raw catalog access, system and user administration,
   timing, uploads, source operations, display management, shared replay
   commands and all data mutations. Never expose an Electron command bridge.
 - Return only permitted event and session summaries, filter choices and
@@ -65,11 +97,18 @@ contact lists are outside Results.
   caches and notifications. Omit private contact details, source credentials,
   local paths, raw ledger entries and unrelated records. Never send the full
   dataset for the browser to hide or filter for access control.
-- Reject unauthenticated requests with 401 and forbidden operations with 403.
-  Treat inaccessible selections like missing ones. On logout, expiry or
-  revocation, stop delivery, close subscriptions and clear protected data,
-  including on history navigation. Do not persist report responses in shared
-  caches or offline storage.
+- Check the current event policy before returning a snapshot, serving cached
+  data or sending a stream message. For restricted reads return 401 without
+  a valid login and 403 without the required role. Include no event data in
+  denials. Do not persist report responses in shared caches or offline storage.
+- On an access change, re-evaluate open subscriptions immediately, even when
+  the result is unchanged. On loss of access, stop delivery, send a generic
+  access change signal and close the affected stream. Clear the report and
+  replay buffers, discard in-flight responses and refresh the allowed list.
+  Apply this on logout, session expiry and role removal too. Never show denied
+  data as stale or restore it from browser history. Keep public events usable.
+  Reconnect to the permitted catalog even when no event remains selected.
+  When an event becomes public, advertise it through the catalog stream.
 
 ## Independent selection
 
@@ -97,6 +136,8 @@ operator has another session open. Share projection code with the control
 application and keep computation off the UI and application command queue.
 
 1. **Discover.** `GET catalog` returns the allowed choices and a catalog version.
+   Allow anonymous discovery and catalog subscriptions before event selection.
+   Changes confined to inaccessible events must not trigger notifications.
    `GET snapshot` returns the selected report, scope, generation time and
    version in one consistent response. A version consists of a server instance
    ID and an increasing revision for that scope. Include the options in the
@@ -154,6 +195,18 @@ page-wide horizontal scrolling, clipped actions or forced landscape mode.
 
 ## Acceptance tests
 
+- Create a default event, load a legacy event and restrict a third through
+  the Events editor. Verify the ledger, persistence, upstream callback and
+  restored settings after restart. A viewer cannot change the switch via
+  the UI or API.
+- Verify anonymous and signed-in access to public events. Test the restricted
+  event signed out, signed in without the role and signed in as a
+  `results-viewer`. Check discovery, direct links, snapshots, replay and live
+  streams, including an account that signs in when the public list is empty.
+- Disable anonymous access during a live report and a pending refresh. Verify
+  the anonymous tab clears the report, a `results-viewer` stays connected
+  and other public events remain available. Re-enable access and verify
+  anonymous discovery and fresh results without a page reload.
 - Compare the control and viewer report inventories automatically. Exercise
   every report with identical fixtures, including empty data and a correction
   that changes an intermediate lap but leaves the winner unchanged.
