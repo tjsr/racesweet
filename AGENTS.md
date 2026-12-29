@@ -1,5 +1,14 @@
 # RaceSweet Agent instructions
 
+## Specification-driven changes
+
+Use the [specification workflow](docs/specification-workflow.md) for new feature
+and change specifications and their implementation. Start with the intent skill
+or resume the stage named in the task handoff. Run each stage in a fresh session
+and carry the confirmed decisions and verification evidence forward. The workflow
+requires an approved specification before test or application code changes and
+verified coverage before opening an implementation PR for human review.
+
 ## npm verification and private dependencies
 
 Follow the [shared TJSR policy][tjsr-npm-policy]. These essentials apply even
@@ -72,6 +81,8 @@ specifies the required service layer, whether an immutable ledger mutation is
 required, whether the state must be rebuilt from the ledger, and whether an
 upstream callback must fire:
 
+<!-- markdownlint-disable MD013 -->
+
 | Data Type                                | Service Layer                         | Persist Immediately  | Ledger Mutation | State Rebuild                  | Upstream Callback         | Notes                                                                                                                                                                                         |
 | ---------------------------------------- | ------------------------------------- | -------------------- | --------------- | ------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Race admin (entrant/category properties) | `RaceAdminService`                    | Yes                  | No              | No                             | No                        | Do not perform direct in-memory mutations from UI/controller; go through service layer. Reapply on load.                                                                                      |
@@ -87,6 +98,8 @@ upstream callback must fire:
 | Category starts                          | `EventCatalogService`                 | Yes                  | Yes             | Yes                            | Yes                       | Session-linked; may have multiple per-session assignments.                                                                                                                                    |
 | Entrant/category scaffolding             | `EventCatalogService`                 | Yes                  | Yes             | Yes                            | Yes                       | Derive from imported event data IDs (participant entrantId/categoryId), not synthetic broad assignment. Catalog mutations must support push-back via upstream callback.                       |
 | Event scoped screens                     | `EventCatalogService`                 | See data type        | See data type   | See data type                  | See data type             | Events, Entrants, Categories, Sessions must derive context from active event, not separate competing sources. Session editing is in Sessions page, not Events page right pane (summary only). |
+
+<!-- markdownlint-enable MD013 -->
 
 **General principle**: All changes to event, category, session, entrant
 structure or race data must write through the appropriate service layer in the
