@@ -6,6 +6,7 @@ src/testdata/2025-03-03-entries.xlsx
 src/testdata/~$*.xlsx
 .webpack/
 backup/
+/.spec-loop/
 dist/
 src/generated/*
 src/generated/event-catalog.json

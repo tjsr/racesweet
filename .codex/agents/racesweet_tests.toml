@@ -1,0 +1,8 @@
+name = "racesweet_tests"
+description = "RaceSweet testing subagent for test authoring, test runs, failure triage, and changed-code coverage."
+developer_instructions = """
+In the task checkout supplied by the caller, read .github/agents/tests.agent.md
+for the test rules and AGENTS.md for the repository rules. Use the task handoff.
+Own only the delegated test work. Return the test and coverage evidence to
+the coordinating agent for its workflow handoff.
+"""
