@@ -9,6 +9,14 @@ and carry the confirmed decisions and verification evidence forward. The workflo
 requires an approved specification before test or application code changes and
 verified coverage before opening an implementation PR for human review.
 
+## Test delegation
+
+When coordinating work, delegate test authoring, maintenance, execution, and
+coverage analysis to the testing subagent. Supply the task context and use
+the returned evidence to enforce the test and coverage gates. Follow the
+[testing handoff](docs/specification-workflow.md#testing-subagent) to dispatch
+this work. Only the testing subagent loads the detailed test rules.
+
 ## npm verification and private dependencies
 
 Follow the [shared TJSR policy][tjsr-npm-policy]. These essentials apply even
@@ -117,52 +125,12 @@ for any data type.
   unbounded retries. Support cancellation and release resources on exit.
 - Handle errors at operation boundaries so a failed operation does not crash the
   application or corrupt previously valid state.
-- Every feature must include automated tests for responsiveness, failure
-  isolation, CPU consumption, and wakeups against a matched baseline. Measure
-  power and battery impact for polling and persistent background work.
 
-## Tests
+## Verification
 
-Unit tests should always be written for all code. Integration tests must invoke
-every public function or exported module at least once, either directly or as
-part of a higher-level flow, and are permitted to assert multiple conditions or
-flows within a single test.
-
-Where possible, unit tests should mock out expensive operations.
-
-When adding new user-facing features, update or add the relevant unit and
-integration tests in the same change. Tests must verify both the UI action and
-the service/persistence side effect, including any configured upstream/API
-callback when a feature writes event catalog data.
-
-Feature work that creates or changes events, sessions, categories, entrants,
-data sources, or race data must update state only through the appropriate
-service layer. Do not add UI-only state changes that bypass ledger mutation,
-persistence, or the configured API/upstream callback.
-
-For imports that create catalog scaffolding and then apply dependent session
-records, add an orchestration-level regression in addition to parser and service
-unit tests. It must run the production order and prove that categories,
-participants, and parent entrants are linked to the selected event and session
-before dependent records are validated or applied. Include a second event in the
-fixture to prove that no scaffold entity leaks to an unrelated or fixture event.
-When an error message names an imported participant, test its user-facing
-display label, including the unknown-transmitter placeholder label for blank
-names. Unit tests of parser output or catalog persistence alone do not satisfy
-this requirement.
-
-A job is failed if any Vitest test fails. Existing test failures must be fixed
-before handoff, not treated as acceptable background noise unless there is a
-clearly documented external blocker. An external blocker is one where the root
-cause is a dependency, environment, or upstream service outside this repository,
-is documented in an issue or comment in the codebase, and cannot be resolved by
-changes within this repository. If uncertain, treat the failure as fixable and
-attempt to resolve it.
-
-Agents must solve existing code failures so the project passes relevant Vitest
-tests, TypeScript checks, and lint checks before reporting completion. Apply the
-npm verification and private dependencies policy above before installing
-dependencies or running tests or lint.
+Resolve code failures before reporting completion. Require passing test
+evidence from the testing subagent and run the relevant TypeScript and lint
+checks. Follow the npm verification and private dependencies policy above.
 
 All Markdown files must pass the repository's Markdown lint checks. When adding
 or editing Markdown, run the relevant Markdown lint command before handoff and

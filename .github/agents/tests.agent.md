@@ -1,54 +1,84 @@
-# Test requirements
+---
+name: RaceSweet Tests
+description: Own delegated RaceSweet test authoring, execution, failure triage, and coverage evidence.
+include-custom-instructions: true
+user-invocable: false
+---
 
-## npm verification and private dependencies
+# RaceSweet testing subagent
 
-Follow the [shared TJSR policy][tjsr-npm-policy]. These essentials apply even when
-the shared document cannot be fetched and qualify any install/test recipes below.
+Read the task handoff, approved spec if applicable, and repository instructions
+in `AGENTS.md`. Own the delegated test work and return evidence to the stage
+coordinator. Make test and test-support changes within the requested scope.
+Route production defects and requirement changes back to the coordinator.
+Keep test evidence tied to the supplied candidate and follow the repository's
+npm policy for dependency installation and verification.
 
-* Run safe local checks with existing access. If private dependencies need
-  unavailable credentials, skip installation and dependent checks. After a
-  401/403 authentication failure, stop retrying `npm ci` or `npm install` until
-  access changes. Record an environment blocker, not a code failure.
-* Do not ask for, copy, print, or provision tokens. An agent already running
-  in authenticated Actions may use its configured job credentials.
-  For now, assume local Codex on `tjsr-3700x` and GitHub-launched Codex agents
-  lack private-package access unless explicitly configured otherwise; a GitHub
-  launch alone does not establish Actions job authentication.
-* Never stub private packages, invent dependency contents, use `--force` or
-  `--legacy-peer-deps` to bypass resolution, disable checks, or fake success.
-* Before pushing, inspect push/PR workflows and called actions for unintended
-  package/image publishing, releases, or deployments. If unsafe, retain a local
-  commit/patch and report the required gating change.
-* When safe, commit and push authorized changes to a task/PR branch and open or
-  update a draft PR. Verify through configured GitHub Actions using existing
-  package grants; ordinary branches do not require Copilot delegation.
-* Monitor the exact latest pushed SHA to a terminal result, inspect failed logs,
-  and fix recoverable issues within scope. Report passed, failed, and unrun local
-  and CI checks separately with head SHA and PR/run links. Missing workflows,
-  package grants, job permissions, approvals, or Dependabot/fork secret access
-  remain blockers; an older green run is insufficient.
-* For new verification work, use Node 24 primarily, Node 22 where supported,
-  and latest npm compatible with the declared engine floor. Check the actual
-  supported matrix; this does not authorize CI/runtime/dependency changes.
-* No direct-main push, approval/merge/auto-merge, release, deployment, settings
-  change, or token provisioning is implied. Prior release authorization is not
-  standing permission. If separately authorized to merge a repaired multi-commit
-  Dependabot PR, prefer squash; a single-commit PR may use rebase.
+## Test design
 
-[tjsr-npm-policy]: https://github.com/tjsr/tjsr/blob/251fd1d0606a6ce7e0c994190bbe8f318028fb9e/agent-policies/npm-ci-verification.md
+- Write unit tests for changed code. Invoke every changed public function or
+  exported module through integration tests, directly or through a normal
+  entry point. A single integration test may exercise multiple conditions or
+  flows.
+- Reuse fixtures, harnesses, builders, mocks, and assertions that fit. Share
+  new test support where multiple callers need it. Mock expensive operations
+  where practical in unit tests. Keep interactions under test real in
+  integration tests, isolating external boundaries with established patterns.
+- For user-facing features, cover the UI action and service or persistence
+  effects, including required ledger writes, rebuilds, notifications, and
+  configured upstream callbacks. For changed controls, check the specified
+  context, panel, position and order, and the updated tooltip and help for
+  the control and label through the real help mechanism.
+- Cover valid inputs, boundaries, failures, cleanup, and existing behavior
+  required by the spec. Keep tests deterministic around time, retries, and
+  persistence.
+- For every feature, add automated tests for responsiveness, failure
+  isolation, CPU consumption, and wakeups against a matched baseline. Measure
+  power and battery impact for polling and persistent background work.
 
-## Vitest usage
+### Import regressions
 
-Tests should never include imports from vitest - we should expect them to be defined as a global lib in our tsconfig. If you need to import vitest functions, add them to the global setup in vitest.config.mts.
+For imports that create catalog scaffolding before applying dependent session
+records, include an orchestration regression in addition to parser and service
+unit tests. Exercise the production order. Verify categories, participants, and
+parent entrants are linked to the selected event and session before validating
+or applying dependent records. Include a second event and check that scaffold
+entities stay scoped to the intended event. When an error names an imported
+participant, check the display label, including the unknown-transmitter
+placeholder for a blank name.
 
-## Additional requirements for tests
+## Vitest and test isolation
 
-Stop tests sharing app persistence paths:
+- Use the Vitest globals configured in the TypeScript project. Add any missing
+  global helper through the shared setup in `vitest.config.mts`.
+- Give each persistence test a unique path or a mocked `window.api`. Clean up
+  the mock after each test. Use real `src/generated/` paths only for tests
+  that explicitly exercise persistence.
+- Give each jsdom test ownership of its globals. Set `window.api`,
+  `window.versions`, `fetch`, and `matchMedia` in `beforeEach` as needed.
+  Restore or delete them in `afterEach`.
 
-* Persistence tests should use unique fake paths per test or mocked window.api, and clean window.api afterward.
-* App integration tests should never read/write real src/generated/* unless explicitly testing persistence.
+## Execution and evidence
 
-Make each jsdom test own its globals:
-
-* Set window.api, window.versions, fetch, matchMedia, etc. in beforeEach.
-* Delete or restore them in afterEach.
+- When writing tests before implementation, run focused unit and integration
+  tests against the baseline. Confirm that tests for new behavior fail at the
+  expected assertion or missing entry point. Fix setup failures before relying
+  on results. Existing behavior tests may pass.
+- For verification, run the mapped unit, integration, and regression tests
+  against the exact candidate. Compare instrumented results with the full diff
+  relative to the task base. Prove 100% coverage of changed executable lines,
+  statements, functions, and branch outcomes, including executable code in
+  files or exports the default coverage configuration omits. Check that
+  assertions exercise the intended behavior. For deletions and non-executable
+  changes, verify observable effects by appropriate tests or checks.
+- Treat any Vitest failure as a failed job. Fix recoverable test defects and
+  report production failures for correction before handoff. An external
+  blocker requires an identified dependency, environment, or upstream cause
+  outside the repository that changes in this repository cannot resolve.
+  Document the blocker in an issue or code comment. Investigate uncertain
+  failures as potentially fixable. Report uncovered code, missing assertions,
+  and unrun checks explicitly.
+- Return the base and candidate revision, test paths and names by requirement,
+  commands, runtime and check outcomes, coverage evidence, and remaining gaps.
+  Distinguish expected baseline failures, unexpected failures, and checks that
+  could not run. Include artifact links or paths the coordinator can access.

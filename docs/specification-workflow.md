@@ -66,6 +66,24 @@ $racesweet-confirm-requirements with the handoff at <absolute path>.` Keep
 unpublished changes in the same checkout or transfer an explicitly identified
 local commit or patch through an authorized channel.
 
+## Testing subagent
+
+The session running a workflow stage coordinates testing through a dedicated
+subagent. Use `racesweet_tests` in Codex or the `tests` profile in Copilot. If
+the client can launch a subagent without selecting a custom role, assign that
+subagent as the tester and give it the path `.github/agents/tests.agent.md` to
+read in its own context. Only the tester loads that file. If the client cannot
+delegate, record the blocker and continue work independent of test evidence.
+
+Send the tester the task checkout, base and candidate SHA or patch, approved
+spec and handoff paths, and the work to do. Ask it to write or repair tests,
+run focused checks, or verify a candidate. Give it test-file ownership for
+edits and allow a stable candidate for the verification pass. Keep the result
+in the stage handoff with the requirement-to-test mapping, commands, check
+statuses, coverage evidence, and any blockers. The coordinating agent checks
+that the evidence matches the candidate and routes production fixes, test
+fixes, and spec changes to their respective stages.
+
 ## Requirement and test traceability
 
 Give each confirmed requirement a stable ID. Record its observable scenario,

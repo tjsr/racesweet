@@ -19,7 +19,8 @@ Use the task branch and scope the diff to the verified change.
    changed-code coverage, known gaps, and candidate SHA. Link artifacts the
    reviewer can access and keep private handoff material local.
 3. Track required GitHub Actions checks for the exact latest pushed SHA to
-   terminal results. Inspect failures. Route recoverable issues to the
+   terminal results. Inspect failures and send test failures to the
+   [testing subagent][testing] for diagnosis. Route recoverable issues to the
    appropriate stage and verify the replacement candidate before pushing it.
    Treat missing or skipped required checks as blockers to readiness.
 4. Provide the PR link, current head SHA, CI links, and separate local and CI
@@ -28,3 +29,5 @@ Use the task branch and scope the diff to the verified change.
    requires fresh verification and approval. This skill ends at the review
    handoff. Any merge is a separate, explicitly authorized action subject to
    repository rules.
+
+[testing]: ../../../docs/specification-workflow.md#testing-subagent

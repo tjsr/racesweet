@@ -1,3 +1,5 @@
+# RaceSweet Copilot instructions
+
 ## npm verification and private dependencies
 
 Follow the [shared TJSR policy][tjsr-npm-policy]. These essentials apply even when
@@ -34,6 +36,11 @@ the shared document cannot be fetched and qualify any install/test recipes below
   Dependabot PR, prefer squash; a single-commit PR may use rebase.
 
 [tjsr-npm-policy]: https://github.com/tjsr/tjsr/blob/251fd1d0606a6ce7e0c994190bbe8f318028fb9e/agent-policies/npm-ci-verification.md
+
+## Test delegation
+
+Follow the repository's [test delegation rules](../AGENTS.md#test-delegation)
+when coordinating work that involves tests.
 
 <!-- mermaid-ai-skills:start -->
 ## Mermaid Diagrams

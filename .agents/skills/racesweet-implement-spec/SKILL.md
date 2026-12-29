@@ -21,12 +21,15 @@ specification stage before changing that behavior.
    For UI changes, apply the approved placement and shared styles or approved
    exception. Update the tooltip and contextual help associated with every new
    or modified control and its label through the existing help mechanism.
-3. Run the focused unit and integration tests as each slice lands. Fix code
-   defects at the responsible layer. Send missing tests and assertion gaps to
-   the test stage. Changes to test expectations require evidence from the
-   approved spec. Return to requirements for any proposed change in behavior.
+3. Request focused test results from the [testing subagent][testing] as slices
+   land. Fix code defects at the responsible layer. Send missing tests and
+   assertion gaps to the test stage. Changes to test expectations require
+   evidence from the approved spec. Return to requirements for any proposed
+   change in behavior.
 4. Review the full diff for scope, reuse, and overlooked callers. Record what
    was reused or shared, paths changed, outstanding evidence, and the candidate
    commit or patch. Keep the candidate local until verification passes.
 
 Hand off to `$racesweet-verify-change` in a fresh session.
+
+[testing]: ../../../docs/specification-workflow.md#testing-subagent
