@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { matchesGlob } from 'node:path';
 
 import { mainConfig } from '../../webpack.main.config.ts';
 import { rendererConfig } from '../../webpack.renderer.config.ts';
@@ -19,6 +20,26 @@ describe('source map configuration', () => {
   it('emits full source maps for Electron main and renderer bundles', () => {
     expect(mainConfig.devtool).toBe('source-map');
     expect(rendererConfig.devtool).toBe('source-map');
+  });
+
+  it('lets the Electron Main debugger discover Forge CommonJS and JavaScript bundles', async () => {
+    const launch: {
+      configurations: Array<{
+        name: string;
+        sourceMaps?: boolean;
+        autoAttachChildProcesses?: boolean;
+        outFiles?: string[];
+      }>;
+      compounds: Array<{ name: string; configurations: string[] }>;
+    } = JSON.parse(await readFile('.vscode/launch.json', 'utf-8'));
+    const main = launch.configurations.find((configuration) => configuration.name === 'Electron Main');
+    const outputPatterns = main?.outFiles?.map((pattern) => pattern.replace('${workspaceFolder}/', '')) ?? [];
+
+    expect(main?.sourceMaps).toBe(true);
+    expect(main?.autoAttachChildProcesses).toBe(true);
+    expect(outputPatterns.some((pattern) => matchesGlob('.webpack/main/index.cjs', pattern))).toBe(true);
+    expect(outputPatterns.some((pattern) => matchesGlob('.webpack/renderer/main_window/index.js', pattern))).toBe(true);
+    expect(launch.compounds.find((compound) => compound.name === 'Electron All')?.configurations).toContain('Electron Main');
   });
 
   it('resolves TypeScript files after NodeNext import extension rewriting', () => {
