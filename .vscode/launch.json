@@ -58,7 +58,8 @@
     },
     "sourceMaps": true,
     "outFiles": [
-      "${workspaceFolder}/.webpack/**/*.js"
+      "${workspaceFolder}/.webpack/**/*.js",
+      "${workspaceFolder}/.webpack/**/*.cjs"
     ],
     "sourceMapPathOverrides": {
       "webpack://racesweet/./*": "${workspaceFolder}/*",
